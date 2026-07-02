@@ -1,0 +1,11 @@
+.env
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+app/posts.csv
+app/.git/
+
+postgres_data/
+elasticsearch_data/

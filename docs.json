@@ -1,0 +1,174 @@
+﻿{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Document Search Service",
+    "version": "1.0.0",
+    "description": "Simple FastAPI service for text search over documents stored in PostgreSQL and indexed in Elasticsearch."
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "tags": ["Backend check"],
+        "summary": "Check API work",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {"type": "string", "example": "OK"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/health/db_check": {
+      "get": {
+        "tags": ["Backend check"],
+        "summary": "Check database connection",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/health/setup_db": {
+      "post": {
+        "tags": ["Backend check"],
+        "summary": "Database init",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {"type": "object"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/documents": {
+      "post": {
+        "tags": ["documents"],
+        "summary": "Create or update document",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/DocumentCreate"}
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/DocumentRead"}
+              }
+            }
+          },
+          "422": {"description": "Validation Error"}
+        }
+      }
+    },
+    "/v1/documents/search": {
+      "get": {
+        "tags": ["documents"],
+        "summary": "Search documents",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string", "minLength": 1}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/SearchResponse"}
+              }
+            }
+          },
+          "422": {"description": "Validation Error"}
+        }
+      }
+    },
+    "/v1/documents/{document_id}": {
+      "delete": {
+        "tags": ["documents"],
+        "summary": "Delete document from database and index",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/DeleteResponse"}
+              }
+            }
+          },
+          "404": {"description": "Document not found"},
+          "422": {"description": "Validation Error"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DocumentCreate": {
+        "type": "object",
+        "required": ["id", "text", "created_date"],
+        "properties": {
+          "id": {"type": "integer"},
+          "rubrics": {"type": "array", "items": {"type": "string"}, "default": []},
+          "text": {"type": "string"},
+          "created_date": {"type": "string", "format": "date-time"}
+        }
+      },
+      "DocumentRead": {
+        "allOf": [{"$ref": "#/components/schemas/DocumentCreate"}]
+      },
+      "SearchResponse": {
+        "type": "object",
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/DocumentRead"}
+          }
+        }
+      },
+      "DeleteResponse": {
+        "type": "object",
+        "required": ["deleted", "id"],
+        "properties": {
+          "deleted": {"type": "boolean"},
+          "id": {"type": "integer"}
+        }
+      }
+    }
+  }
+}
